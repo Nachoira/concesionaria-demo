@@ -40,7 +40,7 @@ export default function VehiculoDetallePage() {
           Es posible que la unidad haya sido retirada o que el enlace no exista.
         </p>
         <Link
-          href="/#catalogo"
+          href="/catalogo"
           className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -81,7 +81,7 @@ export default function VehiculoDetallePage() {
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
       <div className="mb-6">
         <Link
-          href="/#catalogo"
+          href="/catalogo"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="h-4 w-4" />

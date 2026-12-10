@@ -50,6 +50,8 @@ export interface Empleado {
   sucursalId: string;
   porcentajeComision: number;
   activo: boolean;
+  fotoUrl?: string;
+  especialidad?: string;
 }
 
 export interface Vehiculo {
