@@ -1,18 +1,13 @@
 'use client';
 
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import React, { Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import {
-  SlidersHorizontal,
-  RotateCcw,
-  ArrowLeft,
-  CarFront,
-} from 'lucide-react';
+import { SlidersHorizontal, RotateCcw } from 'lucide-react';
 import { useDemoStore } from '@/context/DemoStoreContext';
 import { CONFIG_CONCESIONARIA } from '@/data/config';
 import { TipoVehiculo, CondicionVehiculo, Combustible, Transmision } from '@/types';
 import { VehicleCard } from '@/components/public/VehicleCard';
+import { PageBanner } from '@/components/public/PageBanner';
 import { Pagination } from '@/components/ui/Pagination';
 
 type OrdenCatalogo = 'recientes' | 'precio-asc' | 'precio-desc' | 'anio-desc' | 'km-asc';
@@ -21,39 +16,25 @@ const TIPOS: TipoVehiculo[] = ['SUV', 'Sedán', 'Hatchback', 'Pick-up', 'Utilita
 const COMBUSTIBLES: Combustible[] = ['Nafta', 'Diésel', 'Híbrido', 'GNC'];
 const TRANSMISIONES: Transmision[] = ['Manual', 'Automática'];
 
-function CatalogoContent() {
-  const searchParams = useSearchParams();
+function CatalogoContenido() {
   const { vehiculos, sucursales } = useDemoStore();
+  const params = useSearchParams();
 
-  const [marcaFiltro, setMarcaFiltro] = useState(searchParams.get('marca') || '');
-  const [modeloFiltro, setModeloFiltro] = useState(searchParams.get('modelo') || '');
-  const [tipoFiltro, setTipoFiltro] = useState<string>(searchParams.get('tipo') || '');
+  const [marcaFiltro, setMarcaFiltro] = useState(params.get('marca') || '');
+  const [modeloFiltro, setModeloFiltro] = useState('');
+  const [tipoFiltro, setTipoFiltro] = useState<string>(params.get('tipo') || '');
   const [condicionFiltro, setCondicionFiltro] = useState<'' | CondicionVehiculo>(
-    (searchParams.get('condicion') as '' | CondicionVehiculo) || ''
+    (params.get('condicion') as CondicionVehiculo | null) || ''
   );
-  const [anioMin, setAnioMin] = useState(searchParams.get('anio') || '');
-  const [precioMaxArs, setPrecioMaxArs] = useState(searchParams.get('precioMax') || '');
-  const [kmMax, setKmMax] = useState(searchParams.get('kmMax') || '');
-  const [combustibleFiltro, setCombustibleFiltro] = useState<string>(searchParams.get('combustible') || '');
-  const [transmisionFiltro, setTransmisionFiltro] = useState<string>(searchParams.get('transmision') || '');
-  const [sucursalFiltro, setSucursalFiltro] = useState<string>(searchParams.get('sucursal') || '');
+  const [anioMin, setAnioMin] = useState('');
+  const [precioMaxArs, setPrecioMaxArs] = useState(params.get('precio') || '');
+  const [kmMax, setKmMax] = useState('');
+  const [combustibleFiltro, setCombustibleFiltro] = useState<string>('');
+  const [transmisionFiltro, setTransmisionFiltro] = useState<string>('');
+  const [sucursalFiltro, setSucursalFiltro] = useState<string>(params.get('sucursal') || '');
   const [orden, setOrden] = useState<OrdenCatalogo>('recientes');
   const [pagina, setPagina] = useState(1);
   const porPagina = 9;
-
-  useEffect(() => {
-    setMarcaFiltro(searchParams.get('marca') || '');
-    setModeloFiltro(searchParams.get('modelo') || '');
-    setTipoFiltro(searchParams.get('tipo') || '');
-    setCondicionFiltro((searchParams.get('condicion') as '' | CondicionVehiculo) || '');
-    setAnioMin(searchParams.get('anio') || '');
-    setPrecioMaxArs(searchParams.get('precioMax') || '');
-    setKmMax(searchParams.get('kmMax') || '');
-    setCombustibleFiltro(searchParams.get('combustible') || '');
-    setTransmisionFiltro(searchParams.get('transmision') || '');
-    setSucursalFiltro(searchParams.get('sucursal') || '');
-    setPagina(1);
-  }, [searchParams]);
 
   const catalogoPublico = useMemo(
     () => vehiculos.filter((v) => v.publicado && v.estado !== 'vendido'),
@@ -140,89 +121,21 @@ function CatalogoContent() {
   };
 
   return (
-    <div className="bg-[#F8FAFC] min-h-screen">
-      {/* Encabezado de sección separada */}
-      <div className="bg-slate-950 text-white border-b border-slate-800">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-2">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Volver a la presentación
-              </Link>
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-600/20 border border-red-500/30 text-red-400">
-                  <CarFront className="h-5 w-5" />
-                </span>
-                <div>
-                  <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight">
-                    Catálogo de Vehículos
-                  </h1>
-                  <p className="text-xs sm:text-sm text-slate-400">
-                    Unidades 0KM y usados seleccionados disponibles en nuestras 3 sucursales
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setCondicionFiltro('');
-                  setPagina(1);
-                }}
-                className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
-                  condicionFiltro === ''
-                    ? 'bg-red-600 text-white'
-                    : 'bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800'
-                }`}
-              >
-                Todos ({catalogoPublico.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCondicionFiltro('Nuevo');
-                  setPagina(1);
-                }}
-                className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
-                  condicionFiltro === 'Nuevo'
-                    ? 'bg-red-600 text-white'
-                    : 'bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800'
-                }`}
-              >
-                0KM ({catalogoPublico.filter((v) => v.condicion === 'Nuevo').length})
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCondicionFiltro('Usado');
-                  setPagina(1);
-                }}
-                className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
-                  condicionFiltro === 'Usado'
-                    ? 'bg-red-600 text-white'
-                    : 'bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800'
-                }`}
-              >
-                Usados ({catalogoPublico.filter((v) => v.condicion === 'Usado').length})
-              </button>
-            </div>
+    <div>
+      <PageBanner
+        eyebrow="Stock disponible"
+        title="Catálogo de vehículos"
+        subtitle="0KM y usados seleccionados en nuestras tres sucursales. Filtrá por lo que buscás y encontrá tu próximo auto."
+      />
+      {/* CATÁLOGO + FILTROS */}
+      <section id="catalogo" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200">
+          <div>
+            <p className="font-display text-2xl font-bold text-slate-900">
+              {vehiculosFiltrados.length} {vehiculosFiltrados.length === 1 ? 'unidad encontrada' : 'unidades encontradas'}
+            </p>
+            <p className="text-sm text-slate-500">Stock actualizado en tiempo real desde el sistema de gestión</p>
           </div>
-        </div>
-      </div>
-
-      {/* Cuerpo del catálogo */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
-          <p className="text-sm font-semibold text-slate-700">
-            Mostrando <span className="text-red-600 font-bold">{vehiculosFiltrados.length}</span>{' '}
-            {vehiculosFiltrados.length === 1 ? 'unidad disponible' : 'unidades disponibles'}
-          </p>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <label htmlFor="orden-catalogo" className="text-xs font-semibold text-slate-600">
@@ -235,7 +148,7 @@ function CatalogoContent() {
                 setOrden(e.target.value as OrdenCatalogo);
                 setPagina(1);
               }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800"
+              className="field !py-2 text-xs"
             >
               <option value="recientes">Más recientes</option>
               <option value="precio-asc">Menor precio</option>
@@ -247,7 +160,7 @@ function CatalogoContent() {
             <button
               type="button"
               onClick={limpiarFiltros}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700"
+              className="btn btn-secondary btn-sm"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Limpiar
@@ -255,18 +168,18 @@ function CatalogoContent() {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Panel de filtros */}
-          <aside className="lg:col-span-3 rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-sm">
+          <aside className="lg:col-span-3 card p-5 space-y-4 lg:sticky lg:top-24">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
               <SlidersHorizontal className="h-4 w-4 text-red-600" />
-              <h2 className="font-display text-base font-bold uppercase text-slate-900">
+              <h3 className="font-display text-lg font-bold text-slate-900">
                 Filtros avanzados
-              </h2>
+              </h3>
             </div>
 
             <div>
-              <label htmlFor="f-condicion" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-condicion" className="label">
                 Condición
               </label>
               <select
@@ -276,7 +189,7 @@ function CatalogoContent() {
                   setCondicionFiltro(e.target.value as '' | CondicionVehiculo);
                   setPagina(1);
                 }}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800"
+                className="w-full field !py-2 text-xs text-slate-800"
               >
                 <option value="">Nuevo y Usado</option>
                 <option value="Nuevo">0KM / Nuevo</option>
@@ -285,7 +198,7 @@ function CatalogoContent() {
             </div>
 
             <div>
-              <label htmlFor="f-marca" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-marca" className="label">
                 Marca
               </label>
               <select
@@ -296,7 +209,7 @@ function CatalogoContent() {
                   setModeloFiltro('');
                   setPagina(1);
                 }}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800"
+                className="w-full field !py-2 text-xs text-slate-800"
               >
                 <option value="">Todas</option>
                 {marcasDisponibles.map((m) => (
@@ -308,7 +221,7 @@ function CatalogoContent() {
             </div>
 
             <div>
-              <label htmlFor="f-modelo" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-modelo" className="label">
                 Modelo
               </label>
               <input
@@ -320,7 +233,7 @@ function CatalogoContent() {
                   setPagina(1);
                 }}
                 placeholder="Ej: Hilux, Cronos, Ranger..."
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800"
+                className="w-full field !py-2 text-xs text-slate-800"
               />
               <datalist id="modelos-list">
                 {modelosDisponibles.map((mod) => (
@@ -330,7 +243,7 @@ function CatalogoContent() {
             </div>
 
             <div>
-              <label htmlFor="f-tipo" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-tipo" className="label">
                 Tipo de carrocería
               </label>
               <select
@@ -340,7 +253,7 @@ function CatalogoContent() {
                   setTipoFiltro(e.target.value);
                   setPagina(1);
                 }}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800"
+                className="w-full field !py-2 text-xs text-slate-800"
               >
                 <option value="">Todos</option>
                 {TIPOS.map((t) => (
@@ -352,7 +265,7 @@ function CatalogoContent() {
             </div>
 
             <div>
-              <label htmlFor="f-sucursal" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-sucursal" className="label">
                 Sucursal
               </label>
               <select
@@ -362,7 +275,7 @@ function CatalogoContent() {
                   setSucursalFiltro(e.target.value);
                   setPagina(1);
                 }}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800"
+                className="w-full field !py-2 text-xs text-slate-800"
               >
                 <option value="">Todas las sucursales</option>
                 {sucursales.map((s) => (
@@ -375,7 +288,7 @@ function CatalogoContent() {
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="f-anio" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="f-anio" className="label">
                   Año desde
                 </label>
                 <input
@@ -389,11 +302,11 @@ function CatalogoContent() {
                     setPagina(1);
                   }}
                   placeholder="2022"
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs text-slate-800"
+                  className="w-full field !py-2 text-xs text-slate-800"
                 />
               </div>
               <div>
-                <label htmlFor="f-km" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="f-km" className="label">
                   KM máx.
                 </label>
                 <input
@@ -407,13 +320,13 @@ function CatalogoContent() {
                     setPagina(1);
                   }}
                   placeholder="60000"
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs text-slate-800"
+                  className="w-full field !py-2 text-xs text-slate-800"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="f-precio" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-precio" className="label">
                 Precio máx. equivalente (ARS)
               </label>
               <input
@@ -427,13 +340,13 @@ function CatalogoContent() {
                   setPagina(1);
                 }}
                 placeholder="Ej: 30000000"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800"
+                className="w-full field !py-2 text-xs text-slate-800"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="f-comb" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="f-comb" className="label">
                   Combustible
                 </label>
                 <select
@@ -443,7 +356,7 @@ function CatalogoContent() {
                     setCombustibleFiltro(e.target.value);
                     setPagina(1);
                   }}
-                  className="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs text-slate-800"
+                  className="w-full field !py-2 text-xs text-slate-800"
                 >
                   <option value="">Todos</option>
                   {COMBUSTIBLES.map((c) => (
@@ -454,7 +367,7 @@ function CatalogoContent() {
                 </select>
               </div>
               <div>
-                <label htmlFor="f-trans" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="f-trans" className="label">
                   Caja
                 </label>
                 <select
@@ -464,7 +377,7 @@ function CatalogoContent() {
                     setTransmisionFiltro(e.target.value);
                     setPagina(1);
                   }}
-                  className="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs text-slate-800"
+                  className="w-full field !py-2 text-xs text-slate-800"
                 >
                   <option value="">Todas</option>
                   {TRANSMISIONES.map((tr) => (
@@ -480,7 +393,7 @@ function CatalogoContent() {
           {/* Grilla de resultados */}
           <div className="lg:col-span-9">
             {vehiculosPagina.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center space-y-3">
+              <div className="card p-10 text-center space-y-3">
                 <p className="font-display text-xl font-bold text-slate-900">
                   No encontramos vehículos con esos filtros
                 </p>
@@ -490,14 +403,14 @@ function CatalogoContent() {
                 <button
                   type="button"
                   onClick={limpiarFiltros}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2 text-xs font-semibold text-white"
+                  className="btn btn-primary btn-sm"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Restablecer filtros
                 </button>
               </div>
             ) : (
-              <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+              <div className="card overflow-hidden">
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 p-4 sm:p-5">
                   {vehiculosPagina.map((veh) => (
                     <VehicleCard
@@ -518,21 +431,16 @@ function CatalogoContent() {
             )}
           </div>
         </div>
-      </div>
+      </section>
+
     </div>
   );
 }
 
 export default function CatalogoPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-slate-500">
-          Cargando catálogo de vehículos...
-        </div>
-      }
-    >
-      <CatalogoContent />
+    <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <CatalogoContenido />
     </Suspense>
   );
 }

@@ -25,19 +25,15 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Modal open={open} onClose={onClose} title={title} maxWidthClass="max-w-md">
-      <div className="space-y-5">
-        <div className="flex items-start gap-3">
-          <div className="rounded-lg bg-red-50 p-2.5 text-red-600 shrink-0">
+      <div className="space-y-6">
+        <div className="flex items-start gap-3.5">
+          <div className="rounded-xl bg-red-50 p-3 text-red-600 shrink-0">
             <AlertTriangle className="h-5 w-5" />
           </div>
-          <p className="text-sm text-slate-600 leading-relaxed">{message}</p>
+          <p className="text-sm text-slate-600 leading-relaxed pt-1">{message}</p>
         </div>
-        <div className="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-          >
+        <div className="flex justify-end gap-2.5">
+          <button type="button" onClick={onClose} className="btn btn-secondary">
             {cancelLabel}
           </button>
           <button
@@ -46,7 +42,7 @@ export function ConfirmDialog({
               onConfirm();
               onClose();
             }}
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 transition-colors"
+            className="btn btn-primary"
           >
             {confirmLabel}
           </button>

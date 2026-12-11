@@ -66,10 +66,11 @@ export default function AdminAgendaPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-slate-900">
+          <span className="eyebrow">Visitas</span>
+          <h1 className="page-title">
             Agenda de visitas y test drives
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="page-sub">
             Turnos coordinados por sucursal para pruebas de manejo, visitas y tasaciones
           </p>
         </div>
@@ -77,7 +78,7 @@ export default function AdminAgendaPage() {
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2.5 text-xs font-bold text-white"
+          className="inline-flex items-center gap-2 btn btn-primary"
         >
           <Plus className="h-4 w-4" />
           Agendar turno
@@ -85,11 +86,11 @@ export default function AdminAgendaPage() {
       </div>
 
       {usuarioActual?.rol === 'admin' && (
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="card p-4">
           <select
             value={sucursalFiltro}
             onChange={(e) => setSucursalFiltro(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="field"
           >
             <option value="">Todas las sucursales</option>
             {sucursales.map((s) => (
@@ -108,7 +109,7 @@ export default function AdminAgendaPage() {
           const vend = empleados.find((e) => e.id === cita.vendedorId);
 
           return (
-            <div key={cita.id} className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between gap-4">
+            <div key={cita.id} className="card p-5 flex flex-col justify-between gap-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-md bg-red-50 border border-red-200 px-2 py-0.5 text-[11px] font-bold text-red-700">
@@ -148,7 +149,7 @@ export default function AdminAgendaPage() {
                   aria-label={`Estado de cita de ${cita.clienteNombre}`}
                   value={cita.estado}
                   onChange={(e) => actualizarEstadoCita(cita.id, e.target.value as EstadoCita)}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold"
+                  className="field !rounded-lg !px-2.5 !py-1.5 !text-xs font-semibold"
                 >
                   <option value="Pendiente">Pendiente</option>
                   <option value="Realizada">Realizada</option>
@@ -159,7 +160,7 @@ export default function AdminAgendaPage() {
                   type="button"
                   onClick={() => eliminarCita(cita.id)}
                   aria-label="Eliminar turno"
-                  className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
+                  className="icon-btn !border-red-200 !text-red-600 hover:!bg-red-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -173,11 +174,11 @@ export default function AdminAgendaPage() {
         <form onSubmit={handleCrearCita} className="space-y-3.5 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Tipo</label>
+              <label className="label">Tipo</label>
               <select
                 value={tipo}
                 onChange={(e) => setTipo(e.target.value as TipoCita)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 {TIPOS_CITA.map((t) => (
                   <option key={t} value={t}>
@@ -187,53 +188,53 @@ export default function AdminAgendaPage() {
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Fecha</label>
+              <label className="label">Fecha</label>
               <input
                 type="date"
                 value={fecha}
                 onChange={(e) => setFecha(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Hora</label>
+              <label className="label">Hora</label>
               <input
                 type="time"
                 value={hora}
                 onChange={(e) => setHora(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Cliente *</label>
+              <label className="label">Cliente *</label>
               <input
                 required
                 value={clienteNombre}
                 onChange={(e) => setClienteNombre(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Teléfono *</label>
+              <label className="label">Teléfono *</label>
               <input
                 required
                 value={telefono}
                 onChange={(e) => setTelefono(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Sucursal</label>
+              <label className="label">Sucursal</label>
               <select
                 value={sucursalId}
                 onChange={(e) => setSucursalId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 {sucursales.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -243,11 +244,11 @@ export default function AdminAgendaPage() {
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Vehículo</label>
+              <label className="label">Vehículo</label>
               <select
                 value={vehiculoId}
                 onChange={(e) => setVehiculoId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 {vehiculos.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -259,11 +260,11 @@ export default function AdminAgendaPage() {
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Notas</label>
+            <label className="label">Notas</label>
             <input
               value={notas}
               onChange={(e) => setNotas(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full field"
             />
           </div>
 
@@ -271,13 +272,13 @@ export default function AdminAgendaPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 font-semibold"
+              className="btn btn-secondary"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2 font-bold text-white"
+              className="btn btn-primary"
             >
               Guardar turno
             </button>

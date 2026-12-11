@@ -87,10 +87,11 @@ export default function AdminVentasPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-slate-900">
+          <span className="eyebrow">Operaciones</span>
+          <h1 className="page-title">
             Ventas
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="page-sub">
             Registro de operaciones, cálculo de comisión y actualización automática de stock
           </p>
         </div>
@@ -107,7 +108,7 @@ export default function AdminVentasPage() {
             }
             setModalOpen(true);
           }}
-          className="inline-flex items-center gap-2 rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2.5 text-xs font-bold text-white"
+          className="inline-flex items-center gap-2 btn btn-primary"
         >
           <Plus className="h-4 w-4" />
           Registrar venta
@@ -115,7 +116,7 @@ export default function AdminVentasPage() {
       </div>
 
       {aviso && (
-        <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-800 flex items-center justify-between">
+        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-800 flex items-center justify-between fade-in">
           <span>{aviso}</span>
           <button type="button" onClick={() => setAviso('')} className="underline">
             Cerrar
@@ -123,11 +124,11 @@ export default function AdminVentasPage() {
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+      <div className="card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="table-pro">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase">
+              <tr>
                 <th className="py-3 px-4">Fecha</th>
                 <th className="py-3 px-3">Vehículo / Cliente</th>
                 <th className="py-3 px-3">Vendedor / Sucursal</th>
@@ -174,7 +175,7 @@ export default function AdminVentasPage() {
                           actualizarEstadoVenta(v.id, e.target.value as EstadoVenta);
                           setAviso('Estado de venta actualizado.');
                         }}
-                        className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold"
+                        className="field !rounded-lg !px-2.5 !py-1.5 !text-xs font-semibold"
                       >
                         <option value="Completada">Completada</option>
                         <option value="Pendiente entrega">Pendiente entrega</option>
@@ -191,12 +192,12 @@ export default function AdminVentasPage() {
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Registrar nueva venta">
         <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Vehículo disponible *</label>
+            <label className="label">Vehículo disponible *</label>
             <select
               required
               value={vehiculoId}
               onChange={(e) => handleSeleccionVehiculo(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full field"
             >
               {disponiblesParaVenta.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -208,12 +209,12 @@ export default function AdminVentasPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Cliente *</label>
+              <label className="label">Cliente *</label>
               <select
                 required
                 value={clienteId}
                 onChange={(e) => setClienteId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 {clientes.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -224,12 +225,12 @@ export default function AdminVentasPage() {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Vendedor *</label>
+              <label className="label">Vendedor *</label>
               <select
                 disabled={usuarioActual?.rol === 'vendedor'}
                 value={vendedorId}
                 onChange={(e) => setVendedorId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 {vendedoresActivos.map((emp) => (
                   <option key={emp.id} value={emp.id}>
@@ -242,33 +243,33 @@ export default function AdminVentasPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Moneda</label>
+              <label className="label">Moneda</label>
               <select
                 value={moneda}
                 onChange={(e) => setMoneda(e.target.value as Moneda)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 <option value="ARS">ARS ($)</option>
                 <option value="USD">USD</option>
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Precio final *</label>
+              <label className="label">Precio final *</label>
               <input
                 type="number"
                 required
                 min={1}
                 value={precioFinal}
                 onChange={(e) => setPrecioFinal(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Forma de pago</label>
+              <label className="label">Forma de pago</label>
               <select
                 value={formaPago}
                 onChange={(e) => setFormaPago(e.target.value as FormaPago)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 {FORMAS_PAGO.map((fp) => (
                   <option key={fp} value={fp}>
@@ -281,11 +282,11 @@ export default function AdminVentasPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Sucursal</label>
+              <label className="label">Sucursal</label>
               <select
                 value={sucursalId}
                 onChange={(e) => setSucursalId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 {sucursales.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -295,11 +296,11 @@ export default function AdminVentasPage() {
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Estado de la venta</label>
+              <label className="label">Estado de la venta</label>
               <select
                 value={estado}
                 onChange={(e) => setEstado(e.target.value as EstadoVenta)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 <option value="Completada">Completada</option>
                 <option value="Pendiente entrega">Pendiente entrega</option>
@@ -315,12 +316,12 @@ export default function AdminVentasPage() {
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Observaciones</label>
+            <label className="label">Observaciones</label>
             <input
               value={notas}
               onChange={(e) => setNotas(e.target.value)}
               placeholder="Ej: Permuta tomada, entrega programada..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full field"
             />
           </div>
 
@@ -328,13 +329,13 @@ export default function AdminVentasPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 font-semibold"
+              className="btn btn-secondary"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2 font-bold text-white"
+              className="btn btn-primary"
             >
               Confirmar venta
             </button>

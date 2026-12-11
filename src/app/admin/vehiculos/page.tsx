@@ -23,6 +23,9 @@ import { formatPrecio, formatKm } from '@/utils/formatters';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Pagination } from '@/components/ui/Pagination';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import { CarPlaceholder } from '@/components/shared/CarPlaceholder';
 
 const TIPOS: TipoVehiculo[] = ['SUV', 'Sedán', 'Hatchback', 'Pick-up', 'Utilitario'];
 const ESTADOS: EstadoVehiculo[] = ['disponible', 'reservado', 'vendido'];
@@ -129,30 +132,22 @@ export default function AdminVehiculosPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-slate-900">
-            Vehículos e inventario
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Alta, edición, estados, transferencias entre sucursales y publicación en la landing
-          </p>
-        </div>
-
-        {puedeEditar && (
-          <button
-            type="button"
-            onClick={abrirNuevo}
-            className="inline-flex items-center gap-2 rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2.5 text-xs font-bold text-white"
-          >
-            <Plus className="h-4 w-4" />
-            Nuevo vehículo
-          </button>
-        )}
-      </div>
+      <PageHeader
+        eyebrow="Inventario"
+        title="Vehículos y stock"
+        subtitle="Cargá unidades, cambiá su estado, trasladalas entre sucursales y elegí cuáles se muestran en tu sitio web."
+        actions={
+          puedeEditar ? (
+            <button type="button" onClick={abrirNuevo} className="btn btn-primary">
+              <Plus className="h-4 w-4" />
+              Nuevo vehículo
+            </button>
+          ) : undefined
+        }
+      />
 
       {aviso && (
-        <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-800 flex items-center justify-between">
+        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-800 flex items-center justify-between fade-in">
           <span>{aviso}</span>
           <button type="button" onClick={() => setAviso('')} className="underline">
             Cerrar
@@ -161,7 +156,7 @@ export default function AdminVehiculosPage() {
       )}
 
       {/* Filtros */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="card p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 !rounded-2xl">
         <input
           type="search"
           value={busqueda}
@@ -170,7 +165,7 @@ export default function AdminVehiculosPage() {
             setPagina(1);
           }}
           placeholder="Buscar por marca, modelo, año..."
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+          className="field"
         />
 
         <select
@@ -179,7 +174,7 @@ export default function AdminVehiculosPage() {
             setEstadoFiltro(e.target.value);
             setPagina(1);
           }}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+          className="field"
         >
           <option value="">Todos los estados</option>
           {ESTADOS.map((st) => (
@@ -196,7 +191,7 @@ export default function AdminVehiculosPage() {
               setSucursalFiltro(e.target.value);
               setPagina(1);
             }}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="field"
           >
             <option value="">Todas las sucursales</option>
             {sucursales.map((s) => (
@@ -209,11 +204,11 @@ export default function AdminVehiculosPage() {
       </div>
 
       {/* Tabla */}
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+      <div className="card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="table-pro">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase">
+              <tr>
                 <th className="py-3 px-4">Vehículo</th>
                 <th className="py-3 px-3">Condición / KM</th>
                 <th className="py-3 px-3">Sucursal</th>
@@ -229,16 +224,32 @@ export default function AdminVehiculosPage() {
                 return (
                   <tr key={v.id} className="hover:bg-slate-50/70">
                     <td className="py-3 px-4">
-                      <p className="font-bold text-slate-900">
-                        {v.marca} {v.modelo} ({v.anio})
-                      </p>
-                      <p className="text-[11px] text-slate-500">
-                        {v.version} · {v.tipo}
-                      </p>
+                      <div className="flex items-center gap-3.5">
+                        <div className="h-14 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                          <CarPlaceholder
+                            tipo={v.tipo}
+                            colorHex={v.colorHex}
+                            marca={v.marca}
+                            modelo={v.modelo}
+                            vista="lateral"
+                            className="h-full w-full"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-slate-900">
+                            {v.marca} {v.modelo}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            {v.version} · {v.anio} · {v.tipo}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
-                      <span className="font-semibold text-slate-800">{v.condicion}</span>
-                      <span className="block text-[11px] text-slate-500">{formatKm(v.kilometraje)}</span>
+                      <StatusBadge valor={v.condicion} etiqueta={v.condicion === 'Nuevo' ? '0 KM' : 'Usado'} />
+                      {v.condicion !== 'Nuevo' && (
+                        <span className="block text-[11px] text-slate-500 mt-1">{formatKm(v.kilometraje)}</span>
+                      )}
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap text-slate-700">
                       {suc?.nombre.replace('Sucursal ', '') || '-'}
@@ -255,7 +266,7 @@ export default function AdminVehiculosPage() {
                             cambiarEstadoVehiculo(v.id, e.target.value as EstadoVehiculo);
                             setAviso('Estado de unidad actualizado.');
                           }}
-                          className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold capitalize"
+                          className="field !rounded-lg !px-2.5 !py-1.5 !text-xs font-semibold capitalize"
                         >
                           {ESTADOS.map((st) => (
                             <option key={st} value={st}>
@@ -264,7 +275,7 @@ export default function AdminVehiculosPage() {
                           ))}
                         </select>
                       ) : (
-                        <span className="capitalize font-semibold">{v.estado}</span>
+                        <StatusBadge valor={v.estado} />
                       )}
                     </td>
                     <td className="py-3 px-3">
@@ -295,7 +306,7 @@ export default function AdminVehiculosPage() {
                             type="button"
                             onClick={() => abrirEditar(v)}
                             title="Editar"
-                            className="rounded-lg border border-slate-200 p-1.5 text-slate-700 hover:bg-slate-100"
+                            className="icon-btn"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -307,7 +318,7 @@ export default function AdminVehiculosPage() {
                                 setNuevaSucursalId(v.sucursalId);
                               }}
                               title="Transferir entre sucursales"
-                              className="rounded-lg border border-slate-200 p-1.5 text-slate-700 hover:bg-slate-100"
+                              className="icon-btn"
                             >
                               <ArrowRightLeft className="h-3.5 w-3.5" />
                             </button>
@@ -316,7 +327,7 @@ export default function AdminVehiculosPage() {
                             type="button"
                             onClick={() => setBorrarId(v.id)}
                             title="Eliminar"
-                            className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
+                            className="icon-btn !border-red-200 !text-red-600 hover:!bg-red-50"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -348,49 +359,49 @@ export default function AdminVehiculosPage() {
         <form onSubmit={guardarVehiculo} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Marca *</label>
+              <label className="label">Marca *</label>
               <input
                 required
                 value={form.marca}
                 onChange={(e) => setForm({ ...form, marca: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Modelo *</label>
+              <label className="label">Modelo *</label>
               <input
                 required
                 value={form.modelo}
                 onChange={(e) => setForm({ ...form, modelo: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Año</label>
+              <label className="label">Año</label>
               <input
                 type="number"
                 value={form.anio}
                 onChange={(e) => setForm({ ...form, anio: Number(e.target.value) })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Versión</label>
+              <label className="label">Versión</label>
               <input
                 value={form.version}
                 onChange={(e) => setForm({ ...form, version: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Tipo</label>
+              <label className="label">Tipo</label>
               <select
                 value={form.tipo}
                 onChange={(e) => setForm({ ...form, tipo: e.target.value as TipoVehiculo })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 {TIPOS.map((t) => (
                   <option key={t} value={t}>
@@ -403,56 +414,56 @@ export default function AdminVehiculosPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Condición</label>
+              <label className="label">Condición</label>
               <select
                 value={form.condicion}
                 onChange={(e) => setForm({ ...form, condicion: e.target.value as CondicionVehiculo })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 <option value="Nuevo">Nuevo</option>
                 <option value="Usado">Usado</option>
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Moneda</label>
+              <label className="label">Moneda</label>
               <select
                 value={form.moneda}
                 onChange={(e) => setForm({ ...form, moneda: e.target.value as Moneda })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 <option value="ARS">ARS ($)</option>
                 <option value="USD">USD</option>
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Precio</label>
+              <label className="label">Precio</label>
               <input
                 type="number"
                 min={0}
                 value={form.precio}
                 onChange={(e) => setForm({ ...form, precio: Number(e.target.value) })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Kilometraje</label>
+              <label className="label">Kilometraje</label>
               <input
                 type="number"
                 min={0}
                 value={form.kilometraje}
                 onChange={(e) => setForm({ ...form, kilometraje: Number(e.target.value) })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Combustible</label>
+              <label className="label">Combustible</label>
               <select
                 value={form.combustible}
                 onChange={(e) => setForm({ ...form, combustible: e.target.value as Combustible })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 <option value="Nafta">Nafta</option>
                 <option value="Diésel">Diésel</option>
@@ -461,23 +472,23 @@ export default function AdminVehiculosPage() {
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Transmisión</label>
+              <label className="label">Transmisión</label>
               <select
                 value={form.transmision}
                 onChange={(e) => setForm({ ...form, transmision: e.target.value as Transmision })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 <option value="Manual">Manual</option>
                 <option value="Automática">Automática</option>
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Sucursal</label>
+              <label className="label">Sucursal</label>
               <select
                 disabled={usuarioActual?.rol !== 'admin'}
                 value={form.sucursalId}
                 onChange={(e) => setForm({ ...form, sucursalId: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full field"
               >
                 {sucursales.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -503,13 +514,13 @@ export default function AdminVehiculosPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-700"
+              className="btn btn-secondary"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2 font-bold text-white"
+              className="btn btn-primary"
             >
               Guardar vehículo
             </button>
@@ -531,7 +542,7 @@ export default function AdminVehiculosPage() {
           <select
             value={nuevaSucursalId}
             onChange={(e) => setNuevaSucursalId(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full field"
           >
             {sucursales.map((s) => (
               <option key={s.id} value={s.id}>
@@ -543,7 +554,7 @@ export default function AdminVehiculosPage() {
             <button
               type="button"
               onClick={() => setTransferVehiculoId(null)}
-              className="rounded-lg border border-slate-300 px-3.5 py-2 font-semibold"
+              className="btn btn-secondary"
             >
               Cancelar
             </button>
@@ -556,7 +567,7 @@ export default function AdminVehiculosPage() {
                 }
                 setTransferVehiculoId(null);
               }}
-              className="rounded-lg bg-slate-900 px-4 py-2 font-bold text-white"
+              className="btn btn-dark"
             >
               Confirmar transferencia
             </button>

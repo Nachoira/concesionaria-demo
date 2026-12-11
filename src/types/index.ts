@@ -50,8 +50,8 @@ export interface Empleado {
   sucursalId: string;
   porcentajeComision: number;
   activo: boolean;
-  fotoUrl?: string;
-  especialidad?: string;
+  /** Foto del empleado (ej. '/equipo/lucas.jpg' dentro de /public). Si falta, se muestra un retrato ilustrado. */
+  foto?: string;
 }
 
 export interface Vehiculo {

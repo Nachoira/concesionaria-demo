@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, Receipt, BadgeDollarSign, Wallet } from 'lucide-react';
+import { KpiCard } from '@/components/ui/KpiCard';
 import { useDemoStore } from '@/context/DemoStoreContext';
 import { formatPrecio, formatFecha, normalizarEnEquivalenteArs } from '@/utils/formatters';
 import { descargarCsv } from '@/utils/exportCsv';
@@ -84,10 +85,11 @@ export default function AdminReportesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-slate-900">
+          <span className="eyebrow">Análisis</span>
+          <h1 className="page-title">
             Reportes y exportación CSV
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="page-sub">
             Filtrá ventas por período, sucursal y vendedor y descargá el detalle en CSV
           </p>
         </div>
@@ -95,7 +97,7 @@ export default function AdminReportesPage() {
         <button
           type="button"
           onClick={handleExportar}
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 hover:bg-red-600 px-4 py-2.5 text-xs font-bold text-white transition-colors"
+          className="inline-flex items-center gap-2 btn btn-dark"
         >
           <Download className="h-4 w-4" />
           Exportar CSV ({ventasFiltradas.length})
@@ -103,13 +105,13 @@ export default function AdminReportesPage() {
       </div>
 
       {/* Filtros */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+      <div className="card p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
         <div>
-          <label className="block font-semibold text-slate-600 mb-1">Período</label>
+          <label className="label">Período</label>
           <select
             value={periodo}
             onChange={(e) => setPeriodo(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full field"
           >
             <option value="todos">Últimos 6 meses (Todo)</option>
             <option value="2026-11">Noviembre 2026</option>
@@ -122,11 +124,11 @@ export default function AdminReportesPage() {
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-600 mb-1">Sucursal</label>
+          <label className="label">Sucursal</label>
           <select
             value={sucursalId}
             onChange={(e) => setSucursalId(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full field"
           >
             <option value="todas">Todas las sucursales</option>
             {sucursales.map((s) => (
@@ -138,11 +140,11 @@ export default function AdminReportesPage() {
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-600 mb-1">Vendedor</label>
+          <label className="label">Vendedor</label>
           <select
             value={vendedorId}
             onChange={(e) => setVendedorId(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full field"
           >
             <option value="todos">Todos los vendedores</option>
             {empleados
@@ -158,32 +160,17 @@ export default function AdminReportesPage() {
 
       {/* Resumen */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <span className="text-xs font-semibold uppercase text-slate-500">Operaciones</span>
-          <p className="font-display text-2xl font-extrabold text-slate-950 mt-1">
-            {ventasFiltradas.length}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <span className="text-xs font-semibold uppercase text-slate-500">Total (ARS eq.)</span>
-          <p className="font-display text-2xl font-extrabold text-slate-950 mt-1">
-            {formatPrecio(totalArs, 'ARS')}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <span className="text-xs font-semibold uppercase text-slate-500">Comisiones (ARS eq.)</span>
-          <p className="font-display text-2xl font-extrabold text-emerald-700 mt-1">
-            {formatPrecio(totalComisionesArs, 'ARS')}
-          </p>
-        </div>
+        <KpiCard etiqueta="Operaciones" valor={String(ventasFiltradas.length)} detalle="Ventas del filtro elegido" icono={Receipt} tono="rojo" />
+        <KpiCard etiqueta="Total vendido (ARS eq.)" valor={formatPrecio(totalArs, 'ARS')} icono={BadgeDollarSign} tono="verde" />
+        <KpiCard etiqueta="Comisiones (ARS eq.)" valor={formatPrecio(totalComisionesArs, 'ARS')} icono={Wallet} tono="ambar" />
       </div>
 
       {/* Tabla */}
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+      <div className="card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="table-pro">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase">
+              <tr>
                 <th className="py-3 px-4">Fecha</th>
                 <th className="py-3 px-3">Sucursal</th>
                 <th className="py-3 px-3">Vendedor</th>

@@ -24,29 +24,29 @@ export function Pagination({
   const to = Math.min(page * pageSize, totalItems);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 bg-slate-50/60 text-xs text-slate-600">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-slate-100 bg-slate-50/60 text-xs text-slate-500">
       <span>
-        Mostrando <strong className="text-slate-900">{from}</strong> a <strong className="text-slate-900">{to}</strong> de{' '}
-        <strong className="text-slate-900">{totalItems}</strong> registros
+        Mostrando <strong className="text-slate-900">{from}–{to}</strong> de{' '}
+        <strong className="text-slate-900">{totalItems}</strong>
       </span>
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-2">
         <button
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none"
+          className="btn btn-secondary btn-sm"
         >
           <ChevronLeft className="h-4 w-4" />
           Anterior
         </button>
-        <span className="px-2.5 py-1 font-semibold text-slate-900">
+        <span className="px-2 font-semibold text-slate-900">
           {page} / {Math.max(totalPages, 1)}
         </span>
         <button
           type="button"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none"
+          className="btn btn-secondary btn-sm"
         >
           Siguiente
           <ChevronRight className="h-4 w-4" />

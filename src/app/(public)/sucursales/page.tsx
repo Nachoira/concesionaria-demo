@@ -2,153 +2,108 @@
 
 import React from 'react';
 import Link from 'next/link';
-import {
-  MapPin,
-  Phone,
-  Clock,
-  ArrowLeft,
-  ArrowRight,
-  Building2,
-  MessageCircle,
-  UserCheck,
-} from 'lucide-react';
+import { MapPin, Phone, Clock, MessageCircle, ArrowRight, Car } from 'lucide-react';
 import { useDemoStore } from '@/context/DemoStoreContext';
-import { buildWhatsAppUrl } from '@/utils/formatters';
-import { SellerAvatar } from '@/components/public/SellerAvatar';
+import { PageBanner } from '@/components/public/PageBanner';
+import { SellerPhoto } from '@/components/shared/SellerPhoto';
 
 export default function SucursalesPage() {
   const { sucursales, vehiculos, empleados } = useDemoStore();
 
-  const catalogoPublico = vehiculos.filter((v) => v.publicado && v.estado !== 'vendido');
-
   return (
-    <div className="bg-[#F8FAFC] min-h-screen">
-      <div className="bg-slate-950 text-white border-b border-slate-800">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-2">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Volver a la presentación
-          </Link>
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600/20 border border-red-500/30 text-red-400">
-              <Building2 className="h-5 w-5" />
-            </span>
-            <div>
-              <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight">
-                Nuestras Sucursales
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-400">
-                Salones de venta y atención personalizada en Concepción, Aguilares y Monteros
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div>
+      <PageBanner
+        eyebrow="Presencia regional"
+        title="Nuestras sucursales"
+        subtitle="Visitá cualquiera de nuestras sedes para ver las unidades en persona, hacer un test drive o tasar tu vehículo."
+      />
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
-          {sucursales.map((suc) => {
-            const stockSucursal = catalogoPublico.filter((v) => v.sucursalId === suc.id).length;
-            const equipoSucursal = empleados.filter(
-              (e) => e.activo && e.sucursalId === suc.id && (e.rol === 'vendedor' || e.rol === 'gerente')
-            );
-            const waUrl = buildWhatsAppUrl(
-              suc.whatsapp,
-              `Hola ${suc.nombre}, quisiera coordinar una visita al salón.`
-            );
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+        {sucursales.map((suc, idx) => {
+          const stock = vehiculos.filter((v) => v.sucursalId === suc.id && v.publicado && v.estado !== 'vendido').length;
+          const gerente = empleados.find((e) => e.id === suc.gerenteId);
+          const equipo = empleados.filter((e) => e.sucursalId === suc.id && e.rol !== 'admin');
+          return (
+            <article key={suc.id} className="card overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+              <div className="relative lg:col-span-4 bg-slate-950 text-white p-8 flex flex-col justify-between min-h-[240px] overflow-hidden">
+                <div className="pointer-events-none absolute -bottom-16 -right-16 h-56 w-56 rounded-full bg-red-600/30 blur-3xl" />
+                <span className="font-display text-7xl font-bold text-white/10 leading-none">0{idx + 1}</span>
+                <div className="relative">
+                  <h2 className="font-display text-4xl font-bold tracking-tight leading-tight">
+                    {suc.nombre.replace('Sucursal ', '')}
+                  </h2>
+                  <p className="text-sm text-slate-300 mt-1">{suc.ciudad}</p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
+                    <Car className="h-3.5 w-3.5 text-red-400" />
+                    {stock} unidades en stock
+                  </span>
+                </div>
+              </div>
 
-            return (
-              <article
-                key={suc.id}
-                className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-sm"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-red-600">
-                        {suc.ciudad}
-                      </span>
-                      <h2 className="font-display text-2xl font-extrabold text-slate-900">
-                        {suc.nombre}
-                      </h2>
-                    </div>
-                    <span className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white shrink-0">
-                      {stockSucursal} autos
+              <div className="lg:col-span-8 p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-4 text-sm text-slate-600">
+                  <p className="flex items-start gap-3">
+                    <MapPin className="h-5 w-5 text-red-600 shrink-0" />
+                    <span>
+                      <strong className="block text-slate-900">Dirección</strong>
+                      {suc.direccion}, {suc.ciudad}
                     </span>
-                  </div>
+                  </p>
+                  <p className="flex items-start gap-3">
+                    <Phone className="h-5 w-5 text-red-600 shrink-0" />
+                    <span>
+                      <strong className="block text-slate-900">Teléfono</strong>
+                      {suc.telefono}
+                    </span>
+                  </p>
+                  <p className="flex items-start gap-3">
+                    <Clock className="h-5 w-5 text-red-600 shrink-0" />
+                    <span>
+                      <strong className="block text-slate-900">Horarios</strong>
+                      {suc.horarios}
+                    </span>
+                  </p>
 
-                  <div className="space-y-2.5 pt-2 border-t border-slate-100 text-sm text-slate-600">
-                    <p className="flex items-start gap-2.5">
-                      <MapPin className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
-                      <span>
-                        {suc.direccion}, <strong>{suc.ciudad}</strong>
-                      </span>
-                    </p>
-                    <p className="flex items-center gap-2.5">
-                      <Phone className="h-4 w-4 text-red-600 shrink-0" />
-                      <span>{suc.telefono}</span>
-                    </p>
-                    <p className="flex items-start gap-2.5 text-xs text-slate-500">
-                      <Clock className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
-                      <span>{suc.horarios}</span>
-                    </p>
+                  <div className="flex flex-wrap gap-2.5 pt-2">
+                    <a
+                      href={`https://wa.me/${suc.whatsapp}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary btn-sm"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      WhatsApp
+                    </a>
+                    <Link href={`/catalogo?sucursal=${suc.id}`} className="btn btn-secondary btn-sm">
+                      Ver autos de esta sucursal
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
                   </div>
+                </div>
 
-                  {/* Asesores asignados a esta sucursal */}
-                  <div className="pt-3 border-t border-slate-100 space-y-2.5">
-                    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
-                      <UserCheck className="h-3.5 w-3.5 text-red-600" />
-                      Equipo en sucursal
-                    </p>
-                    <div className="space-y-2">
-                      {equipoSucursal.map((emp) => (
-                        <div
-                          key={emp.id}
-                          className="flex items-center gap-2.5 rounded-xl bg-slate-50 border border-slate-200/70 p-2"
-                        >
-                          <SellerAvatar
-                            nombre={emp.nombre}
-                            fotoUrl={emp.fotoUrl}
-                            className="h-9 w-9 rounded-full shrink-0 text-xs"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-slate-900 truncate">{emp.nombre}</p>
-                            <p className="text-[11px] text-slate-500 truncate">
-                              {emp.rol === 'gerente' ? 'Gerente Comercial' : 'Asesor de Ventas'}
-                            </p>
-                          </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Quiénes te atienden</p>
+                  <div className="space-y-3">
+                    {equipo.map((emp) => (
+                      <div key={emp.id} className="flex items-center gap-3">
+                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-slate-100">
+                          <SellerPhoto empleado={emp} variante="avatar" />
                         </div>
-                      ))}
-                    </div>
+                        <div className="leading-tight">
+                          <p className="text-sm font-bold text-slate-900">{emp.nombre}</p>
+                          <p className="text-xs text-slate-500">
+                            {emp.id === gerente?.id ? 'Gerente de sucursal' : 'Asesor comercial'}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-
-                <div className="space-y-2.5 pt-2">
-                  <Link
-                    href={`/catalogo?sucursal=${suc.id}`}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 hover:bg-red-600 px-4 py-2.5 text-xs font-bold text-white transition-colors"
-                  >
-                    Ver stock de esta sucursal
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <a
-                    href={waUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-4 py-2.5 text-xs font-bold text-emerald-800 transition-colors"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    Escribir por WhatsApp
-                  </a>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
+              </div>
+            </article>
+          );
+        })}
+      </section>
     </div>
   );
 }

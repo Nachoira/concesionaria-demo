@@ -19,29 +19,72 @@ import {
   Search,
   Menu,
   X,
+  Repeat,
+  CheckCircle2,
 } from 'lucide-react';
 import { useDemoStore } from '@/context/DemoStoreContext';
 import { CONFIG_CONCESIONARIA } from '@/data/config';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { SellerPhoto } from '@/components/shared/SellerPhoto';
+
+type Rol = 'admin' | 'gerente' | 'vendedor';
 
 interface NavItem {
   href: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
-  roles: Array<'admin' | 'gerente' | 'vendedor'>;
+  roles: Rol[];
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'gerente', 'vendedor'] },
-  { href: '/admin/vehiculos', label: 'Vehículos / Stock', icon: Car, roles: ['admin', 'gerente', 'vendedor'] },
-  { href: '/admin/sucursales', label: 'Sucursales', icon: Building2, roles: ['admin', 'gerente'] },
-  { href: '/admin/leads', label: 'Leads (Kanban)', icon: Kanban, roles: ['admin', 'gerente', 'vendedor'] },
-  { href: '/admin/clientes', label: 'Clientes', icon: Users, roles: ['admin', 'gerente', 'vendedor'] },
-  { href: '/admin/ventas', label: 'Ventas', icon: BadgeDollarSign, roles: ['admin', 'gerente', 'vendedor'] },
-  { href: '/admin/vendedores', label: 'Vendedores / Equipo', icon: UserCog, roles: ['admin', 'gerente'] },
-  { href: '/admin/agenda', label: 'Agenda / Test Drive', icon: CalendarDays, roles: ['admin', 'gerente', 'vendedor'] },
-  { href: '/admin/reportes', label: 'Reportes & CSV', icon: BarChart3, roles: ['admin', 'gerente'] },
+interface NavGroup {
+  titulo: string;
+  items: NavItem[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    titulo: 'Principal',
+    items: [
+      { href: '/admin', label: 'Panel general', icon: LayoutDashboard, roles: ['admin', 'gerente', 'vendedor'] },
+      { href: '/admin/reportes', label: 'Reportes', icon: BarChart3, roles: ['admin', 'gerente'] },
+    ],
+  },
+  {
+    titulo: 'Comercial',
+    items: [
+      { href: '/admin/leads', label: 'Posibles clientes', icon: Kanban, roles: ['admin', 'gerente', 'vendedor'] },
+      { href: '/admin/clientes', label: 'Clientes', icon: Users, roles: ['admin', 'gerente', 'vendedor'] },
+      { href: '/admin/ventas', label: 'Ventas', icon: BadgeDollarSign, roles: ['admin', 'gerente', 'vendedor'] },
+      { href: '/admin/agenda', label: 'Agenda y test drive', icon: CalendarDays, roles: ['admin', 'gerente', 'vendedor'] },
+    ],
+  },
+  {
+    titulo: 'Gestión',
+    items: [
+      { href: '/admin/vehiculos', label: 'Vehículos y stock', icon: Car, roles: ['admin', 'gerente', 'vendedor'] },
+      { href: '/admin/sucursales', label: 'Sucursales', icon: Building2, roles: ['admin', 'gerente'] },
+      { href: '/admin/vendedores', label: 'Equipo', icon: UserCog, roles: ['admin', 'gerente'] },
+    ],
+  },
 ];
+
+const ROL_ETIQUETA: Record<Rol, string> = {
+  admin: 'Dueño / Administrador',
+  gerente: 'Gerente de sucursal',
+  vendedor: 'Vendedor',
+};
+
+const TITULOS: Record<string, string> = {
+  '/admin': 'Panel general',
+  '/admin/reportes': 'Reportes',
+  '/admin/leads': 'Posibles clientes',
+  '/admin/clientes': 'Clientes',
+  '/admin/ventas': 'Ventas',
+  '/admin/agenda': 'Agenda y test drive',
+  '/admin/vehiculos': 'Vehículos y stock',
+  '/admin/sucursales': 'Sucursales',
+  '/admin/vendedores': 'Equipo',
+};
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -52,6 +95,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     vehiculos,
     clientes,
     leads,
+    leadsVisiblesAdmin,
     restablecerDemo,
     cerrarSesion,
   } = useDemoStore();
@@ -67,6 +111,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   }, [pathname, usuarioActual, router]);
 
+  useEffect(() => {
+    if (!toastMsg) return;
+    const t = setTimeout(() => setToastMsg(''), 4000);
+    return () => clearTimeout(t);
+  }, [toastMsg]);
+
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }
@@ -75,14 +125,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return null;
   }
 
-  const menuPermitido = NAV_ITEMS.filter((item) => item.roles.includes(usuarioActual.rol));
   const sucursalUsuario = sucursales.find((s) => s.id === usuarioActual.sucursalId);
-
-  const rolEtiqueta: Record<string, string> = {
-    admin: 'Dueño / Administrador',
-    gerente: 'Gerente de sucursal',
-    vendedor: 'Vendedor',
-  };
+  const leadsNuevos = leadsVisiblesAdmin.filter((l) => l.etapa === 'Nuevo').length;
+  const tituloPagina = TITULOS[pathname] || 'Panel de gestión';
 
   const q = busquedaGlobal.trim().toLowerCase();
   const resultadosBusqueda = q
@@ -102,162 +147,181 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       ]
     : [];
 
-  return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex">
-      {/* Sidebar escritorio */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-slate-950 text-white border-r border-slate-800">
-        <div className="flex h-16 items-center gap-2.5 px-5 border-b border-slate-800">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600 text-white">
-            <Car className="h-4 w-4" />
-          </span>
-          <div className="leading-tight">
-            <span className="font-display text-lg font-extrabold uppercase tracking-wide block">
-              {CONFIG_CONCESIONARIA.nombre}
-            </span>
-            <span className="text-[10px] uppercase tracking-widest text-slate-400">
-              Gestión Interna
-            </span>
+  const renderNav = (alNavegar?: () => void) => (
+    <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6" aria-label="Menú de administración">
+      {NAV_GROUPS.map((grupo) => {
+        const visibles = grupo.items.filter((item) => item.roles.includes(usuarioActual.rol));
+        if (visibles.length === 0) return null;
+        return (
+          <div key={grupo.titulo}>
+            <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+              {grupo.titulo}
+            </p>
+            <div className="space-y-0.5">
+              {visibles.map((item) => {
+                const Icon = item.icon;
+                const activo = item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
+                const badge = item.href === '/admin/leads' && leadsNuevos > 0 ? leadsNuevos : 0;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={alNavegar}
+                    className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all ${
+                      activo
+                        ? 'bg-white/10 text-white'
+                        : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    {activo && (
+                      <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-red-500" />
+                    )}
+                    <Icon className={`h-[18px] w-[18px] shrink-0 ${activo ? 'text-red-400' : 'text-slate-500 group-hover:text-slate-300'}`} />
+                    <span className="flex-1">{item.label}</span>
+                    {badge > 0 && (
+                      <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                        {badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        );
+      })}
+    </nav>
+  );
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Menú de administración">
-          {menuPermitido.map((item) => {
-            const Icon = item.icon;
-            const activo = item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors ${
-                  activo
-                    ? 'bg-red-600 text-white'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="p-4 border-t border-slate-800 space-y-3 bg-slate-900/50">
-          <div className="text-xs">
-            <p className="font-bold text-white truncate">{usuarioActual.nombre}</p>
-            <p className="text-[11px] text-red-400 font-semibold">{rolEtiqueta[usuarioActual.rol]}</p>
-            {sucursalUsuario && (
-              <p className="text-[11px] text-slate-400 truncate mt-0.5">
+  const tarjetaUsuario = (
+    <div className="p-3 border-t border-white/10">
+      <div className="rounded-2xl bg-white/5 p-3 space-y-3">
+        <div className="flex items-center gap-3">
+          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full ring-2 ring-white/20">
+            <SellerPhoto empleado={usuarioActual} variante="avatar" />
+          </div>
+          <div className="min-w-0 leading-tight">
+            <p className="text-sm font-bold text-white truncate">{usuarioActual.nombre}</p>
+            <p className="text-[11px] font-medium text-red-300">{ROL_ETIQUETA[usuarioActual.rol]}</p>
+            {sucursalUsuario && usuarioActual.rol !== 'admin' && (
+              <p className="text-[11px] text-slate-400 truncate">
                 {sucursalUsuario.nombre.replace('Sucursal ', '')}
               </p>
             )}
           </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <Link
-              href="/admin/login"
-              className="rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-center text-slate-200"
-            >
-              Cambiar rol
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                cerrarSesion();
-                router.push('/admin/login');
-              }}
-              className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-700 bg-slate-900 hover:bg-red-950 hover:border-red-800 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200"
-            >
-              <LogOut className="h-3 w-3" />
-              Salir
-            </button>
-          </div>
         </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            href="/admin/login"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-2 text-[11px] font-semibold text-white transition-colors"
+          >
+            <Repeat className="h-3.5 w-3.5" />
+            Cambiar rol
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              cerrarSesion();
+              router.push('/admin/login');
+            }}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/10 hover:bg-red-600 px-2.5 py-2 text-[11px] font-semibold text-white transition-colors"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Salir
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const marca = (
+    <div className="flex h-[72px] items-center gap-3 px-5 border-b border-white/10">
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-red-500 to-red-700 text-white shadow-lg shadow-red-900/40">
+        <Car className="h-5 w-5" />
+      </span>
+      <div className="leading-tight">
+        <span className="font-display text-lg font-bold tracking-wide block text-white whitespace-nowrap">
+          {CONFIG_CONCESIONARIA.nombre}
+        </span>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 whitespace-nowrap">
+          Sistema de gestión
+        </span>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#F6F7F9] text-slate-900 flex">
+      {/* Sidebar escritorio */}
+      <aside className="hidden lg:flex lg:w-[272px] lg:flex-col lg:fixed lg:inset-y-0 bg-slate-950 text-white">
+        {marca}
+        {renderNav()}
+        {tarjetaUsuario}
       </aside>
 
       {/* Sidebar móvil */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-slate-950/70" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative w-64 max-w-[80vw] bg-slate-950 text-white flex flex-col z-10">
-            <div className="flex h-16 items-center justify-between px-4 border-b border-slate-800">
-              <span className="font-display text-lg font-extrabold uppercase">
-                {CONFIG_CONCESIONARIA.nombre}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(false)}
-                aria-label="Cerrar menú"
-                className="p-1.5 text-slate-400 hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-              {menuPermitido.map((item) => {
-                const Icon = item.icon;
-                const activo = item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setSidebarOpen(false)}
-                    className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-semibold ${
-                      activo ? 'bg-red-600 text-white' : 'text-slate-300 hover:bg-slate-900'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-            <div className="p-3 border-t border-slate-800 space-y-2">
-              <Link
-                href="/admin/login"
-                onClick={() => setSidebarOpen(false)}
-                className="block rounded-lg bg-slate-800 px-3 py-2 text-center text-xs font-semibold text-white"
-              >
-                Cambiar rol de prueba
-              </Link>
-            </div>
+          <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
+          <aside className="relative w-[280px] max-w-[85vw] bg-slate-950 text-white flex flex-col z-10 fade-in">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Cerrar menú"
+              className="absolute right-3 top-5 p-1.5 text-slate-400 hover:text-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            {marca}
+            {renderNav(() => setSidebarOpen(false))}
+            {tarjetaUsuario}
           </aside>
         </div>
       )}
 
       {/* Contenido principal */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 flex-1 max-w-md relative">
+      <div className="flex-1 lg:pl-[272px] flex flex-col min-w-0">
+        <header className="sticky top-0 z-30 h-[72px] bg-white/85 backdrop-blur border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Abrir menú"
-              className="lg:hidden rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-100"
+              className="lg:hidden icon-btn h-10 w-10"
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-5 w-5" />
             </button>
 
-            <div className="relative flex-1">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="hidden xl:block shrink-0 mr-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                {sucursalUsuario && usuarioActual.rol !== 'admin'
+                  ? sucursalUsuario.nombre
+                  : 'Todas las sucursales'}
+              </p>
+              <p className="font-display text-xl font-bold text-slate-900 leading-tight">{tituloPagina}</p>
+            </div>
+
+            <div className="relative flex-1 max-w-md">
+              <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={busquedaGlobal}
                 onChange={(e) => setBusquedaGlobal(e.target.value)}
-                placeholder="Buscar auto, cliente o lead..."
+                placeholder="Buscar auto, cliente o lead…"
                 aria-label="Búsqueda global"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 focus:bg-white pl-9 pr-3 py-1.5 text-xs text-slate-900"
+                className="field w-full !rounded-full !bg-slate-100 !border-transparent !shadow-none pl-10 pr-4 !py-2 text-sm"
               />
               {resultadosBusqueda.length > 0 && (
-                <div className="absolute left-0 right-0 mt-1.5 rounded-xl border border-slate-200 bg-white shadow-lg py-1.5 z-40">
+                <div className="absolute left-0 right-0 mt-2 rounded-2xl border border-slate-200 bg-white shadow-2xl py-2 z-40 fade-in">
                   {resultadosBusqueda.map((res) => (
                     <Link
                       key={`${res.sub}-${res.id}`}
                       href={res.href}
                       onClick={() => setBusquedaGlobal('')}
-                      className="flex items-center justify-between px-3 py-2 text-xs hover:bg-slate-50"
+                      className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-slate-50"
                     >
                       <span className="font-semibold text-slate-900 truncate">{res.titulo}</span>
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 ml-2 shrink-0">
+                      <span className="badge border-slate-200 bg-slate-100 text-slate-600 ml-2 shrink-0">
                         {res.sub}
                       </span>
                     </Link>
@@ -267,49 +331,43 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700"
-            >
-              <span className="hidden sm:inline">Ver landing</span>
-              <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
+          <div className="flex items-center gap-2 shrink-0">
+            <Link href="/" className="btn btn-secondary btn-sm">
+              <span className="hidden sm:inline">Ver sitio web</span>
+              <ExternalLink className="h-3.5 w-3.5" />
             </Link>
-
             <button
               type="button"
               onClick={() => setResetDialogOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 text-xs font-semibold text-amber-900"
+              className="btn btn-sm border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+              title="Restablecer datos de demostración"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Restablecer datos de demo</span>
-              <span className="sm:hidden">Reset</span>
+              <span className="hidden md:inline">Reiniciar demo</span>
             </button>
           </div>
         </header>
 
-        {toastMsg && (
-          <div className="mx-4 sm:mx-6 mt-4 rounded-lg bg-emerald-600 text-white px-4 py-2.5 text-xs font-semibold flex items-center justify-between">
-            <span>{toastMsg}</span>
-            <button type="button" onClick={() => setToastMsg('')} className="underline ml-3">
-              Cerrar
-            </button>
-          </div>
-        )}
-
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">{children}</main>
+        <main className="flex-1 p-4 sm:p-8 max-w-[1400px] w-full mx-auto fade-in">{children}</main>
       </div>
+
+      {toastMsg && (
+        <div className="fixed bottom-6 right-6 z-[60] flex items-center gap-3 rounded-2xl bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white shadow-2xl fade-up">
+          <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+          {toastMsg}
+        </div>
+      )}
 
       <ConfirmDialog
         open={resetDialogOpen}
         onClose={() => setResetDialogOpen(false)}
         onConfirm={() => {
           restablecerDemo();
-          setToastMsg('Datos de demostración restablecidos a su estado original.');
+          setToastMsg('Datos de demostración restablecidos.');
         }}
-        title="Restablecer datos de demo"
-        message="Se borrarán los cambios realizados en este navegador y volverán los 25 vehículos, 20 clientes, 15 leads, 12 ventas y agenda inicial."
-        confirmLabel="Sí, restablecer"
+        title="Reiniciar datos de la demo"
+        message="Se borrarán los cambios hechos en este navegador y volverán los vehículos, clientes, leads, ventas y agenda iniciales."
+        confirmLabel="Sí, reiniciar"
       />
     </div>
   );
