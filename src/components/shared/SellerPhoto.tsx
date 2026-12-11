@@ -1,8 +1,7 @@
 import React from 'react';
-import { Empleado } from '@/types';
 
 interface SellerPhotoProps {
-  empleado: Pick<Empleado, 'id' | 'nombre' | 'foto'>;
+  empleado: { id: string; nombre: string; foto?: string; fotoUrl?: string };
   className?: string;
   /** 'retrato' ocupa todo el ancho (tarjetas); 'avatar' es circular y chico */
   variante?: 'retrato' | 'avatar';
@@ -39,19 +38,21 @@ export function iniciales(nombre: string): string {
 }
 
 /**
- * Foto del integrante del equipo. Si el empleado tiene `foto` (URL o ruta en /public) se muestra esa imagen;
+ * Foto del integrante del equipo. Si el empleado tiene `fotoUrl` o `foto` (URL o ruta en /public) se muestra esa imagen;
  * si no, se dibuja un retrato ilustrado (SVG) para que la demo se vea completa sin imágenes externas.
  */
 export function SellerPhoto({ empleado, className = 'h-full w-full', variante = 'retrato' }: SellerPhotoProps) {
   const redondo = variante === 'avatar' ? 'rounded-full' : '';
 
-  if (empleado.foto) {
+  const fotoReal = empleado.fotoUrl || empleado.foto;
+
+  if (fotoReal) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={empleado.foto}
+        src={fotoReal}
         alt={empleado.nombre}
-        className={`${className} ${redondo} object-cover`}
+        className={`${className} ${redondo} object-cover object-top`}
       />
     );
   }
